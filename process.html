@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Visualize every stage of the BIP-39 entropy-to-mnemonic algorithm."><title>BIP-39 Process · BIP-39 Educational Laboratory</title><link rel="stylesheet" href="assets/css/styles.css"></head>
+<body>
+    <header class="site-header"><div class="nav-shell"><a class="brand" href="index.html"><span class="brand-mark">011</span><span>BIP-39 Lab</span></a><nav class="site-nav" aria-label="Primary navigation"><a href="index.html">Entropy</a><a href="flow.html">Flow Chart</a><a href="process.html">BIP-39 Process</a><a href="breakdown.html">Breakdown</a><a href="wordlist.html">Word List</a></nav><button class="button button-quiet" id="clear-session" type="button">Clear Session</button></div></header>
+    <main class="page-shell narrow">
+        <section class="hero"><div class="hero-copy"><span class="eyebrow">Stage 02 · Complete Transformation</span><h1>Inside BIP-39.</h1><p>Every transformation is shown at once, using the entropy currently stored in this browser session.</p></div><span class="mode-pill" id="mode-label"></span></section>
+        <aside class="security-warning"><strong>Educational Demo Only</strong><span>Do not use phrases generated here to secure real funds. Never share a real recovery phrase.</span></aside>
+        <div id="process-content">
+            <section class="process-overview card" aria-labelledby="simple-process-title">
+                <div class="flow-heading">
+                    <div><span class="eyebrow">Simple BIP-39 Flow</span><h2 id="simple-process-title">Keep the entropy, add a checksum, then map bits to words.</h2></div>
+                    <p>SHA-256 supplies only the checksum. It does not replace the entropy.</p>
+                </div>
+                <ol class="flow-track process-flow">
+                    <li class="flow-step"><span>01 · Input</span><strong id="simple-entropy-title"></strong><small id="simple-entropy-detail"></small></li>
+                    <li class="flow-step"><span>02 · Hash</span><strong>SHA-256</strong><small>Hash the original entropy bytes</small></li>
+                    <li class="flow-step"><span>03 · Check</span><strong id="simple-checksum-title"></strong><small>Take the first bits of the hash</small></li>
+                    <li class="flow-step"><span>04 · Append</span><strong id="simple-combined-title"></strong><small>Entropy bits + checksum bits</small></li>
+                    <li class="flow-step"><span>05 · Split</span><strong id="simple-groups-title"></strong><small>Each group becomes index 0–2047</small></li>
+                    <li class="flow-step"><span>06 · Map</span><strong id="simple-mnemonic-title"></strong><small>Look up every index in the word list</small></li>
+                </ol>
+                <p class="process-summary" id="simple-process-summary"></p>
+            </section>
+            <div class="pipeline">
+                <section class="card pipeline-step"><div class="step-head"><span class="step-number">01</span><h2>Entropy</h2><span class="step-meta">INPUT BYTES</span></div><p class="mono-value" id="process-entropy" data-sensitive></p></section>
+                <section class="card pipeline-step"><div class="step-head"><span class="step-number">02</span><h2>SHA-256</h2><span class="step-meta">256 BITS · 32 BYTES</span></div><div class="value-section"><div class="value-heading"><h3>SHA-256 Hex</h3><button class="button button-quiet" id="copy-sha" type="button">Copy SHA-256</button></div><p class="mono-value" id="sha-hex" data-sensitive></p></div><div class="value-section"><div class="value-heading"><h3>SHA-256 Binary · checksum prefix highlighted</h3></div><p class="mono-value" id="sha-binary" data-sensitive></p></div></section>
+                <section class="card pipeline-step"><div class="step-head"><span class="step-number">03</span><h2>Checksum</h2><span class="step-meta">CS = ENT / 32</span></div><div class="stat-grid"><div class="stat"><span>Checksum binary</span><strong id="checksum-value" data-sensitive></strong></div><div class="stat"><span>Checksum length</span><strong id="checksum-length"></strong></div><div class="stat"><span>Source</span><strong>Hash prefix</strong></div></div></section>
+                <section class="card pipeline-step concat-step">
+                    <div class="step-head"><span class="step-number">04</span><h2>Entropy + Checksum</h2><span class="step-meta" id="combined-equation"></span></div>
+                    <div class="concat-intro">
+                        <strong>“+” means append, not arithmetic addition.</strong>
+                        <p>BIP-39 keeps every original entropy bit, then places the checksum bits immediately after the final entropy bit. No entropy bit is replaced or changed.</p>
+                    </div>
+                    <div class="concat-math" aria-label="Entropy and checksum calculations">
+                        <article class="calc-step">
+                            <span>1 · Find CS</span>
+                            <strong id="checksum-calculation"></strong>
+                            <small>Checksum length = entropy length ÷ 32</small>
+                        </article>
+                        <article class="calc-step">
+                            <span>2 · Append</span>
+                            <strong id="append-calculation"></strong>
+                            <small>Keep ENT, then attach CS at the right</small>
+                        </article>
+                        <article class="calc-step">
+                            <span>3 · Prepare words</span>
+                            <strong id="split-calculation"></strong>
+                            <small>Every 11-bit group selects one word</small>
+                        </article>
+                    </div>
+                    <div class="assembly-row" aria-label="Visual assembly of entropy and checksum">
+                        <article class="assembly-block assembly-entropy">
+                            <span class="assembly-label">Original entropy · ENT</span>
+                            <strong id="assembly-entropy-size"></strong>
+                            <code class="bit-preview" id="assembly-entropy-preview" data-sensitive></code>
+                            <small>All of these bits are preserved.</small>
+                        </article>
+                        <div class="assembly-operator"><span>APPEND</span><b>→</b></div>
+                        <article class="assembly-block assembly-checksum">
+                            <span class="assembly-label">Hash prefix · CS</span>
+                            <strong id="assembly-checksum-size"></strong>
+                            <code class="bit-preview" id="assembly-checksum-bits" data-sensitive></code>
+                            <small id="assembly-checksum-source" data-sensitive></small>
+                        </article>
+                        <div class="assembly-operator"><span>RESULT</span><b>→</b></div>
+                        <article class="assembly-block assembly-result">
+                            <span class="assembly-label">Combined bit string</span>
+                            <strong id="assembly-result-size"></strong>
+                            <code class="bit-preview" id="assembly-result-preview" data-sensitive></code>
+                            <small>Ready to split into 11-bit groups.</small>
+                        </article>
+                    </div>
+                    <div class="boundary-panel">
+                        <div class="boundary-copy">
+                            <span class="eyebrow">Zoom in on the join</span>
+                            <h3>The checksum is attached at the far-right edge.</h3>
+                            <p id="boundary-explanation"></p>
+                        </div>
+                        <div class="boundary-visual">
+                            <span class="boundary-caption">End of ENT</span>
+                            <span class="boundary-caption boundary-caption-right">CS</span>
+                            <code id="boundary-preview" data-sensitive></code>
+                            <small>The divider marks the join for this diagram; it is not an extra bit.</small>
+                        </div>
+                        <div class="final-group-visual">
+                            <span class="boundary-caption">Final 11-bit group</span>
+                            <code id="final-group-preview" data-sensitive></code>
+                            <strong id="final-group-equation"></strong>
+                        </div>
+                    </div>
+                    <div class="value-section"><div class="value-heading"><h3>Full combined binary</h3><button class="button button-quiet" id="copy-combined" type="button">Copy Combined Bits</button></div><p class="mono-value combined-value" id="combined-bits" data-sensitive></p><div class="legend"><span class="legend-entropy">Entropy bit</span><span class="legend-checksum">Checksum bit</span></div></div>
+                </section>
+                <section class="card pipeline-step"><div class="step-head"><span class="step-number">05</span><h2>11-bit Groups → Indices → Words</h2><span class="step-meta">0–2047</span></div><div class="formula-layout"><div><p>11 bits can represent 2,048 values (0–2047), matching the 2,048-word BIP-39 English word list.</p><div class="bit-groups" id="bit-groups" data-sensitive></div><div class="legend"><span class="legend-entropy">Entropy bit</span><span class="legend-checksum">Checksum bit</span></div></div><aside class="formula-panel"><code>ENT = Entropy Length<br>CS = Checksum Length<br>MS = Mnemonic Length<br><br>CS = ENT / 32<br>MS = (ENT + CS) / 11</code><div class="formula-values" id="formula-values"></div></aside></div></section>
+                <section class="card pipeline-step"><div class="step-head"><span class="step-number">06</span><h2>BIP-39 Mnemonic</h2><span class="step-meta">RECOVERY PHRASE</span></div><p class="mnemonic-display" id="process-mnemonic" data-sensitive></p><div class="action-row"><a class="button button-primary" href="breakdown.html">Inspect every word →</a></div></section>
+            </div>
+        </div>
+    </main>
+    <footer class="site-footer">Random Source → Entropy → SHA-256 → Checksum → 11-bit Groups → BIP-39 Mnemonic</footer>
+    <script src="assets/js/jquery.min.js"></script><script src="assets/js/bip39-english.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/bip39.js"></script><script src="assets/js/common.js"></script><script src="assets/js/process-page.js"></script>
+</body></html>

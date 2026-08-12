@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A detailed technical flow board showing the complete BIP-39 entropy-to-mnemonic process.">
+    <title>Technical Flow Board · BIP-39 Educational Laboratory</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-shell">
+            <a class="brand" href="index.html"><span class="brand-mark">011</span><span>BIP-39 Lab</span></a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="index.html">Entropy</a><a href="flow.html">Flow Chart</a><a href="process.html">BIP-39 Process</a><a href="breakdown.html">Breakdown</a><a href="wordlist.html">Word List</a>
+            </nav>
+            <button class="button button-quiet" id="clear-session" type="button">Clear Session</button>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero flow-board-hero">
+            <div class="hero-copy">
+                <span class="eyebrow">Detailed technical overview</span>
+                <h1>How BIP-39 creates a mnemonic.</h1>
+                <p>This board explains the input, operation, output, formula, and a connected example at every stage. Follow the numbered arrows; the entropy branches because BIP-39 keeps the original entropy while SHA-256 produces only its checksum.</p>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Mnemonic size shown on the board">
+                <button class="button" type="button" data-flow-bits="128" aria-pressed="true">12 Words</button>
+                <button class="button" type="button" data-flow-bits="256" aria-pressed="false">24 Words</button>
+            </div>
+        </section>
+
+        <aside class="security-warning"><strong>Educational Demo Only</strong><span>Never share a real recovery phrase or use one generated here to protect real funds.</span></aside>
+        <div class="flow-context" id="flow-context"></div>
+
+        <section class="endless-board-shell" id="flow-board-shell" aria-label="Interactive technical BIP-39 flow board">
+            <div class="board-toolbar">
+                <div class="board-toolbar-copy"><strong>Technical Flow Board</strong><span>Drag to move · Scroll to zoom · Follow arrows 1–9</span></div>
+                <div class="board-controls" aria-label="Board controls">
+                    <button class="button button-quiet board-button" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+                    <output class="zoom-level" id="zoom-level" aria-live="polite">100%</output>
+                    <button class="button button-quiet board-button" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+                    <button class="button button-quiet" id="fit-flow" type="button">Fit Flow</button>
+                    <button class="button button-quiet" id="reset-view" type="button">Reset View</button>
+                    <button class="button button-quiet" id="download-webp" type="button">Download .webp</button>
+                    <button class="button button-primary" id="toggle-fullscreen" type="button">Full Screen</button>
+                </div>
+            </div>
+
+            <div class="endless-board technical-board" id="endless-board" role="region" aria-label="Drag this board to inspect the complete BIP-39 algorithm">
+                <div class="board-world technical-world" id="board-world">
+                    <div class="technical-phase phase-input"><span>Input</span><strong>Create the exact entropy bytes</strong></div>
+                    <div class="technical-phase phase-check"><span>Checksum branch</span><strong>Hash entropy and extract a short verification code</strong></div>
+                    <div class="technical-phase phase-map"><span>Encoding</span><strong>Append, split, convert, and look up words</strong></div>
+
+                    <article class="technical-node technical-node-source">
+                        <span class="technical-step">1</span><span class="technical-kicker">Random source</span>
+                        <h2>Generate entropy bytes</h2>
+                        <p>Choose a supported mnemonic size. Generate exactly 16 bytes for 12 words or 32 bytes for 24 words. Each byte is an integer from 0–255.</p>
+                        <div class="technical-details"><div><b>Input</b><span>Mnemonic size + selected random source</span></div><div><b>Operation</b><span id="source-operation"></span></div><div><b>Output</b><span id="source-output"></span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="source-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-entropy">
+                        <span class="technical-step">2</span><span class="technical-kicker">Entropy · ENT</span>
+                        <h2>Preserve the exact binary value</h2>
+                        <p>Convert every byte to exactly 8 binary digits. Leading zero bits must remain, so the result is always exactly 128 or 256 bits. This original entropy continues unchanged toward the append step.</p>
+                        <div class="technical-details"><div><b>Formula</b><span>ENT = bytes × 8</span></div><div><b>Valid ENT</b><span>128 bits or 256 bits</span></div><div><b>Important</b><span>Do not convert through JavaScript Number</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="entropy-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-hash">
+                        <span class="technical-step">3</span><span class="technical-kicker">SHA-256 branch</span>
+                        <h2>Hash the original entropy bytes</h2>
+                        <p>Pass the original byte array—not a text version of the HEX or binary—into SHA-256. The digest is always 32 bytes / 256 bits, regardless of whether ENT is 128 or 256.</p>
+                        <div class="technical-details"><div><b>Input</b><span>Original entropy bytes</span></div><div><b>Operation</b><span>crypto.subtle.digest('SHA-256', bytes)</span></div><div><b>Output</b><span>256-bit hash</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="hash-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-checksum">
+                        <span class="technical-step">4</span><span class="technical-kicker">Checksum · CS</span>
+                        <h2>Take the first CS hash bits</h2>
+                        <p>Calculate the checksum length with CS = ENT / 32. Keep only the leftmost CS bits from the SHA-256 binary digest. The rest of the hash is not used by mnemonic construction.</p>
+                        <div class="technical-details"><div><b>12 words</b><span>128 / 32 = 4 checksum bits</span></div><div><b>24 words</b><span>256 / 32 = 8 checksum bits</span></div><div><b>Bit order</b><span>Read from the beginning of the hash</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="checksum-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-combined">
+                        <span class="technical-step">5</span><span class="technical-kicker">Entropy + Checksum</span>
+                        <h2>Append checksum after entropy</h2>
+                        <p>Return to the unchanged original entropy branch and concatenate the checksum bits after it. Do not append the full SHA-256 hash. The checksum is only a short suffix.</p>
+                        <div class="technical-details"><div><b>Formula</b><span>combined = entropyBits + checksumBits</span></div><div><b>12 words</b><span>128 + 4 = 132 bits</span></div><div><b>24 words</b><span>256 + 8 = 264 bits</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="combined-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-groups">
+                        <span class="technical-step">6</span><span class="technical-kicker">11-bit groups</span>
+                        <h2>Split from left to right</h2>
+                        <p>Divide the combined sequence into consecutive 11-bit groups without reordering any bit. 132 bits becomes 12 groups; 264 bits becomes 24 groups. Every group maps to exactly one mnemonic word.</p>
+                        <div class="technical-details"><div><b>Why 11 bits?</b><span>2¹¹ = 2,048 possible values</span></div><div><b>Group count</b><span>MS = (ENT + CS) / 11</span></div><div><b>Ordering</b><span>First 11 bits become the first word</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="groups-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-indices">
+                        <span class="technical-step">7</span><span class="technical-kicker">Decimal indices</span>
+                        <h2>Convert each group to 0–2047</h2>
+                        <p>Interpret each 11-bit group as an unsigned binary integer. These are zero-based BIP-39 word-list indices. Do not add one and do not sort the results.</p>
+                        <div class="technical-details"><div><b>Minimum</b><span>00000000000₂ = index 0</span></div><div><b>Maximum</b><span>11111111111₂ = index 2047</span></div><div><b>Rule</b><span>index = parseInt(group, 2)</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="indices-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-lookup">
+                        <span class="technical-step">8</span><span class="technical-kicker">BIP-39 English word list</span>
+                        <h2>Look up one word per index</h2>
+                        <p>Use the official English list in its original order. It contains exactly 2,048 words, indexed from 0 to 2047. Perform a direct lookup: word = wordList[index].</p>
+                        <div class="technical-details"><div><b>index 0</b><span>abandon</span></div><div><b>index 3</b><span>about</span></div><div><b>index 2047</b><span>zoo</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="lookup-example"></code></div>
+                    </article>
+
+                    <article class="technical-node technical-node-mnemonic">
+                        <span class="technical-step">9</span><span class="technical-kicker">BIP-39 mnemonic</span>
+                        <h2>Join words in the same order</h2>
+                        <p>Join the looked-up words with single spaces. The result is a valid 12- or 24-word BIP-39 mnemonic. This project stops here; mnemonic-to-seed derivation is a separate process.</p>
+                        <div class="technical-details"><div><b>12-word mode</b><span>12 ordered word-list lookups</span></div><div><b>24-word mode</b><span>24 ordered word-list lookups</span></div><div><b>Not included</b><span>Passphrase, PBKDF2 seed, keys, addresses</span></div></div>
+                        <div class="technical-example"><b>Connected example</b><code id="mnemonic-example"></code></div>
+                    </article>
+
+                    <div class="technical-path path-source-entropy"><span>bytes become binary</span></div>
+                    <div class="technical-path path-entropy-up"><span>same original bytes</span></div>
+                    <div class="technical-path path-up-across"></div>
+                    <div class="technical-path path-hash-checksum"><span>read hash prefix</span></div>
+                    <div class="technical-path path-checksum-down"><span>short checksum only</span></div>
+                    <div class="technical-path path-entropy-direct"><span>original entropy is preserved and sent directly here</span></div>
+                    <div class="technical-path path-combined-down"><span>split combined bits</span></div>
+                    <div class="technical-path path-groups-indices"><span>binary → decimal</span></div>
+                    <div class="technical-path path-indices-lookup"><span>direct array lookup</span></div>
+                    <div class="technical-path path-lookup-mnemonic"><span>join with spaces</span></div>
+                </div>
+                <div class="board-help">Drag the empty grid to move. Use Fit Flow to see the complete branching diagram.</div>
+            </div>
+            <div class="board-status" id="board-status" aria-live="polite"></div>
+        </section>
+
+        <div class="flow-page-actions"><a class="button button-primary" href="process.html">Inspect Every Bit →</a><a class="button" href="index.html">Generate New Entropy</a></div>
+    </main>
+    <footer class="site-footer">Entropy is preserved · SHA-256 supplies the checksum · 11-bit groups select words</footer>
+    <script src="assets/js/jquery.min.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/common.js"></script><script src="assets/js/flowchart-page.js"></script>
+</body>
+</html>
